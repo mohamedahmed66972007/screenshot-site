@@ -1,0 +1,59 @@
+// Injects a floating button into every page. When clicked, messages the service worker
+// to capture the visible tab and send it to Telegram.
+
+
+(function(){
+if (window.__telegram_screenshot_button_added) return;
+window.__telegram_screenshot_button_added = true;
+
+
+const btn = document.createElement('button');
+btn.id = 'telegram-screenshot-btn';
+btn.title = 'أخذ لقطة شاشة وإرسالها للتليجرام';
+btn.innerText = '📸';
+
+
+btn.addEventListener('click', () => {
+// Disable while working
+btn.disabled = true;
+btn.innerText = '...';
+chrome.runtime.sendMessage({type: 'capture_screenshot'}, (resp) => {
+// optional: show quick feedback
+setTimeout(() => { btn.disabled = false; btn.innerText = '📸'; }, 1200);
+});
+});
+
+
+document.body.appendChild(btn);
+
+
+// Clean up if the page uses single-page-app navigation
+window.addEventListener('beforeunload', () => {
+try { btn.remove(); } catch(e){}
+});
+})();
+```
+
+
+---
+
+
+## styles.css
+
+
+```css
+#telegram-screenshot-btn {
+position: fixed;
+right: 18px;
+bottom: 18px;
+width: 56px;
+height: 56px;
+border-radius: 28px;
+border: none;
+box-shadow: 0 6px 14px rgba(0,0,0,0.2);
+background: linear-gradient(180deg,#ffffff,#f2f2f2);
+z-index: 2147483647; /* very high so it appears above page content */
+font-size: 22px;
+cursor: pointer;
+}
+#telegram-screenshot-btn:disabled { opacity: 0.6; cursor: default; }
